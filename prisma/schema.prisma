@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model MetaConnection {
+  id           String   @id @default(cuid())
+  accountId    String   @unique
+  accountName  String
+  accessToken  String
+  tokenExpires DateTime?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  campaigns    Campaign[]
+}
+
+model AccountMetrics {
+  id                String   @id @default("main")
+  spendToday        Float    @default(0)
+  spendYesterday    Float    @default(0)
+  spendLast7d       Float    @default(0)
+  revenue           Float    @default(0)
+  impressions       Int      @default(0)
+  clicks            Int      @default(0)
+  reach             Int      @default(0)
+  frequency         Float    @default(0)
+  leadsMeta         Int      @default(0)
+  conversions       Int      @default(0)
+  sitePurchases     Int      @default(0)
+  pixelHealth       String   @default("unknown")
+  apiEventsReceived Int      @default(0)
+  apiStatus         String   @default("ok")
+  leadsSyncNote     String?
+  syncedAt          DateTime @default(now())
+}
+
+model Alert {
+  id         String   @id @default(cuid())
+  category   String   @default("system")
+  type       String
+  severity   String
+  message    String
+  entityId   String?
+  entityName String?
+  campaignId String?
+  dismissed  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model Campaign {
+  id                  String   @id @default(cuid())
+  metaCampaignId      String   @unique
+  name                String
+  status              String   @default("ACTIVE")
+  objective           String?
+  dailyBudget         Float    @default(0)
+  spend               Float    @default(0)
+  spendToday          Float    @default(0)
+  spendYesterday      Float    @default(0)
+  impressions         Int      @default(0)
+  clicks              Int      @default(0)
+  reach               Int      @default(0)
+  frequency           Float    @default(0)
+  linkClicks          Int      @default(0)
+  pageViews           Int      @default(0)
+  metaLeads           Int      @default(0)
+  costPerResult       Float    @default(0)
+  linkCpc             Float    @default(0)
+  revenue             Float    @default(0)
+  conversions         Int      @default(0)
+  sitePurchases       Int      @default(0)
+  conversionRate      Float    @default(0)
+  cpc                 Float    @default(0)
+  cpm                 Float    @default(0)
+  bestPerformanceHour String?
+  ageTargeting        String?
+  audienceSummary     String?
+  winningCreativeName String?
+  metaConnectionId    String
+  metaConnection      MetaConnection @relation(fields: [metaConnectionId], references: [id])
+  adSets              AdSet[]
+  creatives           Creative[]
+  leads               Lead[]
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([status])
+}
+
+model AdSet {
+  id           String   @id @default(cuid())
+  metaAdSetId  String   @unique
+  name         String
+  status       String   @default("ACTIVE")
+  spend        Float    @default(0)
+  impressions  Int      @default(0)
+  clicks       Int      @default(0)
+  targetingSummary String?
+  campaignId   String
+  campaign     Campaign @relation(fields: [campaignId], references: [id])
+  creatives    Creative[]
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Creative {
+  id              String   @id @default(cuid())
+  metaAdId        String   @unique
+  name            String
+  status          String   @default("ACTIVE")
+  thumbnailUrl    String?
+  hookText        String?
+  copyType        String?
+  copyText        String?
+  emotion         String?
+  painPoint       String?
+  cta             String?
+  angle           String?
+  durationSec     Int?
+  first3SecHook   String?
+  spend           Float    @default(0)
+  impressions     Int      @default(0)
+  clicks          Int      @default(0)
+  ctr             Float    @default(0)
+  cpc             Float    @default(0)
+  cpl             Float    @default(0)
+  frequency       Float    @default(0)
+  retention3s     Float    @default(0)
+  retention50     Float    @default(0)
+  roas            Float    @default(0)
+  revenue         Float    @default(0)
+  leadsCount      Int      @default(0)
+  metaPageId      String?
+  metaStoryId     String?
+  leadDestinationUrl String?
+  isWinner        Boolean?
+  campaignId      String
+  campaign        Campaign @relation(fields: [campaignId], references: [id])
+  adSetId         String?
+  adSet           AdSet?   @relation(fields: [adSetId], references: [id])
+  leads           Lead[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([campaignId, spend])
+}
+
+model Lead {
+  id              String   @id @default(cuid())
+  metaLeadId      String?  @unique
+  name            String
+  email           String?
+  phone           String?
+  status          LeadStatus @default(NEW)
+  source          String?
+  platform        String?
+  utmSource       String?
+  utmMedium       String?
+  utmCampaign     String?
+  utmContent      String?
+  utmTerm         String?
+  metaCampaignId  String?
+  metaAdId        String?
+  campaignId      String?
+  campaign        Campaign? @relation(fields: [campaignId], references: [id])
+  creativeId      String?
+  creative        Creative? @relation(fields: [creativeId], references: [id])
+  ticketValue     Float?
+  convertedAt     DateTime?
+  appointmentAt   DateTime?
+  showedUp        Boolean  @default(false)
+  saleClosed      Boolean  @default(false)
+  saleValue       Float?
+  notes           String?
+  respondiRespondentId String?  @unique
+  respondiFormId       String?
+  respondiFormName     String?
+  respondiStatus       String?
+  respondiScore        Float?
+  formAnswersJson      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([campaignId])
+  @@index([campaignId, createdAt])
+  @@index([saleClosed, campaignId])
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  APPOINTMENT
+  SHOWED
+  WON
+  LOST
+}

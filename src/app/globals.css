@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+:root {
+  --background: #14082a;
+  --foreground: #f5f3ff;
+  --heading: #ffffff;
+  --arco-purple: #8b3dff;
+  --arco-purple-dark: #6d28d9;
+  --arco-purple-light: #c4b5fd;
+  --arco-surface: #1f1140;
+  --arco-surface-2: #2a1654;
+  --hero-from: #2a1458;
+  --hero-via: #3b1a7a;
+  --hero-to: #2a1458;
+  --surface-elevated: #14082a;
+  --surface-card: rgba(20, 8, 42, 0.5);
+  --page-from: #14082a;
+  --page-via: #1a0f35;
+  --page-to: #14082a;
+  --text-muted: rgba(221, 214, 254, 0.65);
+  --text-subtle: rgba(196, 181, 253, 0.5);
+  --border-theme: rgba(139, 61, 255, 0.25);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-arco: var(--arco-purple);
+  --color-arco-dark: var(--arco-purple-dark);
+  --color-arco-light: var(--arco-purple-light);
+  --color-arco-surface: var(--arco-surface);
+  --color-arco-surface-2: var(--arco-surface-2);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@layer utilities {
+  .text-theme-muted {
+    color: var(--text-muted);
+  }
+  .text-theme-subtle {
+    color: var(--text-subtle);
+  }
+  .text-theme-heading {
+    color: var(--heading);
+  }
+  .bg-theme-elevated {
+    background-color: var(--surface-elevated);
+  }
+  .bg-theme-card {
+    background-color: var(--surface-card);
+  }
+  .border-theme {
+    border-color: var(--border-theme);
+  }
+  .bg-page-gradient {
+    background: linear-gradient(
+      to bottom right,
+      var(--page-from),
+      var(--page-via),
+      var(--page-to)
+    );
+  }
+  .bg-hero-gradient {
+    background: linear-gradient(
+      to right,
+      var(--hero-from),
+      var(--hero-via),
+      var(--hero-to)
+    );
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
